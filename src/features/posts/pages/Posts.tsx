@@ -1,6 +1,5 @@
 import { getAllPosts } from "@/api/posts.api"
-import type { Post } from "@/types/post.type"
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import PostCard from "../components/PostCard"
 import PostCardSkeleton from "../components/PostCarSkeleton"
 import { useInfiniteQuery } from "@tanstack/react-query"
