@@ -24,7 +24,7 @@ export default function Posts() {
     return <>
         <div className="container">
             {loading && Array.from({length:20}).map((_,index)=><PostCardSkeleton key={index}/>) }
-            {allPosts && allPosts.map((post: Post) => <PostCard key={post._id} />)}
+            {allPosts && allPosts.map((post: Post) => <PostCard key={post._id} post={post} />)}
 
         </div>
     </>

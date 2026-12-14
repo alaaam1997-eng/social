@@ -3,6 +3,7 @@ import { api } from "./axios";
 import type { GetAllPostsResponse } from "@/types/post.type";
 
 export async function getAllPosts() {
+    
     try {
         const { data } = await api.get<GetAllPostsResponse>('/posts', {
             headers: {
@@ -10,6 +11,7 @@ export async function getAllPosts() {
             },
             params: {
                 limit: 20,
+                sort:'createdAt'
             }
         })
         console.log(data);
