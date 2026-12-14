@@ -3,29 +3,41 @@ import type { Post } from "@/types/post.type"
 import { useEffect, useState } from "react"
 import PostCard from "../components/PostCard"
 import PostCardSkeleton from "../components/PostCarSkeleton"
-export default function Posts() {
-    const [allPosts, setAllPosts] = useState<null | Post[]>(null)
-    const [loading, setLoading] = useState<boolean>(false)
-    useEffect(() => {
-        async function handleGetPosts() {
-            setLoading(true)
-            try {
-                const result = await getAllPosts()
-                if (result.success) {
-                    setAllPosts(result.data.posts)
-                }
-            } catch (err) {
-                console.dir(err)
-            } finally { setLoading(false) }
-        }
-        handleGetPosts()
-    }, [])
-    
-    return <>
-        <div className="container">
-            {loading && Array.from({length:20}).map((_,index)=><PostCardSkeleton key={index}/>) }
-            {allPosts && allPosts.map((post: Post) => <PostCard key={post._id} post={post} />)}
+import { useInfiniteQuery } from "@tanstack/react-query"
+import { useInView } from "react-intersection-observer";
 
-        </div>
-    </>
+export default function Posts() {
+  const {data , fetchNextPage ,isPending,isFetchingNextPage} = useInfiniteQuery({
+    queryKey:['allPosts'],
+    initialPageParam:1,
+    queryFn:({pageParam})=> getAllPosts(pageParam),
+    getNextPageParam:(lastResponse)=>  {
+      const {currentPage,nextPage,numberOfPages} = lastResponse.meta.pagination;
+      if (currentPage>=numberOfPages){
+        return undefined
+      }
+      return nextPage
+    }
+  })
+  const {ref , inView} = useInView()
+
+useEffect(()=>{
+  if(inView){
+    fetchNextPage()
+  }
+},[inView,fetchNextPage])
+
+
+
+
+
+
+  return <>
+  <div className="container">
+    {data?.pages.flatMap((response)=>response.data.posts).map((post)=><PostCard key={post._id} post={post}/>)}   
+    {isFetchingNextPage && <PostCardSkeleton/>}
+    {isPending && <PostCardSkeleton/>} 
+    <div ref={ref}></div>
+  </div>
+  </>
 }

@@ -2,7 +2,7 @@ import { isAxiosError } from "axios";
 import { api } from "./axios";
 import type { GetAllPostsResponse } from "@/types/post.type";
 
-export async function getAllPosts() {
+export async function getAllPosts(page:number) {
     
     try {
         const { data } = await api.get<GetAllPostsResponse>('/posts', {
@@ -11,7 +11,8 @@ export async function getAllPosts() {
             },
             params: {
                 limit: 20,
-                sort:'createdAt'
+                sort:'-createdAt',
+                page:page
             }
         })
         console.log(data);
